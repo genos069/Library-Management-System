@@ -7,8 +7,5 @@ import org.example.entity.Books;
 // click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        BookServices book = new BookServices();
-        //create method call
-        book.addBooks(new Books("title","author",1,99));
     }
 }

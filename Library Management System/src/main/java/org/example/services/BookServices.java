@@ -13,19 +13,19 @@ public class BookServices {
 
     }
 
-    public String deleteBook(Long id) {
+    public String deleteBook(Integer id) {
         BooksRepository booksRepository = new BooksRepository();
         String res = booksRepository.deleteBook(id);
         return res;
     }
 
-    public String updateBook(Long id) {
+    public String updateBook(Integer id , Books Book) {
         BooksRepository booksRepository = new BooksRepository();
         String res = booksRepository.updateBook(id);
         return res;
     }
 
-    public String getBook(Long id) {
+    public String getBook(Integer id) {
         BooksRepository booksRepository = new BooksRepository();
         String res = booksRepository.getBook(id);
         return res;

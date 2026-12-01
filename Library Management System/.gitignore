@@ -5,7 +5,10 @@ target/
 .kotlin
 
 ### IntelliJ IDEA ###
-./.idea
+../.idea/
+.idea/compiler.xml
+.idea/jarRepositories.xml
+
 *.iws
 *.iml
 *.ipr
