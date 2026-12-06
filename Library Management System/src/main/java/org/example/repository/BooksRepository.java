@@ -115,7 +115,7 @@ public class BooksRepository {
             System.out.println("Establishing connection failed.");
         }
         return "Record updated";
-    }
+    } // done
 
     public String getBook(Integer id) {
         String data = "";
