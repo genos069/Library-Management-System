@@ -28,6 +28,9 @@ public class BookServices {
 
     public String getBook(Integer id) {
         String res = booksRepository.getBook(id);
+        if (res == null){
+            res = "no books found";
+        }
         return res;
     }
 }

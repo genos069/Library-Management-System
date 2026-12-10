@@ -30,7 +30,6 @@ public class BooksController implements HttpHandler {
 
         String path = handler.getRequestURI().getPath();
         String method = handler.getRequestMethod();
-        System.out.println(path+method);
 
         if (path.equals("/") && method.equals("GET")) {
             sendResponse(handler,200,"welcome to the homepage.");
@@ -66,7 +65,7 @@ public class BooksController implements HttpHandler {
             sendResponse(handler,201,res);
 
         } catch (Exception e) {
-            sendResponse(handler,500,"Book creation Failed.");
+            sendResponse(handler,500,"Book creation Failed."+e.getMessage());
         }
 
     }
@@ -88,7 +87,7 @@ public class BooksController implements HttpHandler {
             String res = bookServices.updateBook(id,book);
             sendResponse(handler,200,res);
         }catch (Exception e){
-            sendResponse(handler,500,"Book Fetching Failed"+e.getMessage());
+            sendResponse(handler,500,"Book Updating Failed "+e.getMessage());
         }
     }
     private void deleteBook(HttpExchange handler,String path) throws IOException{
@@ -97,7 +96,7 @@ public class BooksController implements HttpHandler {
             String res = bookServices.deleteBook(id);
             sendResponse(handler,200,res);
         }catch (Exception e){
-            sendResponse(handler,500,"Book Fetching Failed"+e.getMessage());
+            sendResponse(handler,500,"Book Fetching Failed "+e.getMessage());
         }
     }
 

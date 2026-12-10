@@ -1,7 +1,5 @@
 package org.example.repository;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.mysql.cj.protocol.Resultset;
 import org.example.entity.Books;
 
 import java.sql.*;
@@ -107,7 +105,7 @@ public class BooksRepository {
     } // done
 
     public String getBook(Integer id) {
-        String data = "";
+        String data;
         try (Connection conn = DriverManager.getConnection(url, name, password)) {
             try {
                 String getSql = """
@@ -118,8 +116,8 @@ public class BooksRepository {
 
                 statement.setInt(1, id);
                 ResultSet resultSet = statement.executeQuery();
-                resultSet.next();
-                if (!resultSet.next()) {
+                Boolean result = resultSet.next();
+                if (!result) {
                     return null;
                 }
                 Integer price = resultSet.getInt("price");
@@ -130,7 +128,6 @@ public class BooksRepository {
                         ", Title: " + title +
                         ", Author: " + author +
                         ", Count: " + count;
-
                 return (data);
 
             } catch (SQLException e) {
