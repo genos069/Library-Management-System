@@ -10,12 +10,11 @@ public class Books {
     public Books(){}
 
     public Books(String title, String author, Integer count, Integer price){
-        Books book = new Books();
 
-        book.setAuthor(author);
-        book.setCount(count);
-        book.setPrice(price);
-        book.setTitle(title);
+        this.setAuthor(author);
+        this.setCount(count);
+        this.setPrice(price);
+        this.setTitle(title);
     }
 
     public Integer getId() {

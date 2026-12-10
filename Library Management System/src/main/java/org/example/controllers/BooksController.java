@@ -30,6 +30,7 @@ public class BooksController implements HttpHandler {
 
         String path = handler.getRequestURI().getPath();
         String method = handler.getRequestMethod();
+        System.out.println(path+method);
 
         if (path.equals("/") && method.equals("GET")) {
             sendResponse(handler,200,"welcome to the homepage.");
@@ -42,16 +43,16 @@ public class BooksController implements HttpHandler {
         } else if (path.startsWith("/delete/") && method.equals("DELETE")) {
             deleteBook(handler,path);
         } else {
-            sendResponse(handler, 404, "Path not Found.");
+            sendResponse(handler, 405, "Path not Found.");
         }
     }
 
     private void sendResponse(HttpExchange handler, int statusCode, String response) throws IOException {
         byte[] responseBytes = response.getBytes(StandardCharsets.UTF_8);
-        handler.sendResponseHeaders(statusCode, responseBytes.length);
         handler.getResponseHeaders().set(
-                "Content-Type","text/plain; charset=UFT-8"
+                "Content-Type","text/plain; charset=UTF-8"
         );
+        handler.sendResponseHeaders(statusCode, responseBytes.length);
         try(OutputStream outputStream = handler.getResponseBody();){
             outputStream.write(responseBytes);
         }
@@ -61,7 +62,8 @@ public class BooksController implements HttpHandler {
             ObjectMapper mapper = new ObjectMapper();
             InputStream requestBody = handler.getRequestBody();
             Books book = mapper.readValue(requestBody,Books.class);
-            bookServices.addBooks(book);
+            String res = bookServices.addBooks(book);
+            sendResponse(handler,201,res);
 
         } catch (Exception e) {
             sendResponse(handler,500,"Book creation Failed.");
@@ -79,7 +81,7 @@ public class BooksController implements HttpHandler {
     }
     private void updateBook(HttpExchange handler,String path) throws IOException{
         try {
-            int id = Integer.parseInt(path.substring("/book/".length()));
+            int id = Integer.parseInt(path.substring("/update/".length()));
             ObjectMapper mapper = new ObjectMapper();
             InputStream requestBody = handler.getRequestBody();
             Books book = mapper.readValue(requestBody,Books.class);
@@ -91,7 +93,7 @@ public class BooksController implements HttpHandler {
     }
     private void deleteBook(HttpExchange handler,String path) throws IOException{
         try {
-            int id = Integer.parseInt(path.substring("/book/".length()));
+            int id = Integer.parseInt(path.substring("/delete/".length()));
             String res = bookServices.deleteBook(id);
             sendResponse(handler,200,res);
         }catch (Exception e){

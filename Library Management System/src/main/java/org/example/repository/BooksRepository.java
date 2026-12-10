@@ -1,5 +1,6 @@
 package org.example.repository;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.mysql.cj.protocol.Resultset;
 import org.example.entity.Books;
 
@@ -14,32 +15,29 @@ public class BooksRepository {
     public String addBooks(Books book) {
         try (Connection conn = DriverManager.getConnection(url, name, password)) {
             try {
-                Statement statement = conn.createStatement();
 
                 String addSql = """
-                        insert into Books (title,author,count,price) values('%s','%s','%d','%d')
-                        """.formatted(book.getTitle(), book.getAuthor(), book.getCount(), book.getPrice());
+                        insert into Books (title,author,count,price) values(?,?,?,?)
+                        """;
 
-                int result = statement.executeUpdate(addSql);
-
-
-                try {
-                    conn.close();
-                }catch (SQLException e){
-                    System.out.println("Closing Connection Failed");
-                }
+                PreparedStatement statement = conn.prepareStatement(addSql);
+                statement.setString(1, book.getTitle());
+                statement.setString(2, book.getAuthor());
+                statement.setObject(3, book.getCount());
+                statement.setObject(4, book.getPrice());
+                int result = statement.executeUpdate();
 
                 if (result == 1) {
-                    return("Book added successfully");
+                    return ("Book added successfully");
                 } else {
-                    return("Book addition Failed");
+                    return ("Book addition Failed");
                 }
 
             } catch (SQLException e) {
-                return("Adding New Book failed.");
+                return ("Adding New Book failed.");
             }
         } catch (Exception e) {
-            return("Establishing connection failed.");
+            return ("Establishing connection failed.");
         }
     }  // done
 
@@ -52,31 +50,26 @@ public class BooksRepository {
 
                 PreparedStatement statement = conn.prepareStatement(dltSql);
 
-                statement.setInt(1,id);
+                statement.setInt(1, id);
 
                 int rowsAffacted = statement.executeUpdate();
 
 
-                try {
-                    conn.close();
-                }catch (SQLException e){
-                    System.out.println("Closing Connection Failed");
-                }
                 if (rowsAffacted == 1) {
-                    return("Book deleted successfully");
+                    return ("Book deleted successfully");
                 } else {
-                    return("Book deletion Failed");
+                    return ("Book deletion Failed");
                 }
 
             } catch (SQLException e) {
-                return("Deletion Book failed.");
+                return ("Deletion Book failed.");
             }
         } catch (Exception e) {
-            return("Establishing connection failed.");
+            return ("Establishing connection failed.");
         }
     } // done
 
-    public String updateBook(Integer id , Books book) {
+    public String updateBook(Integer id, Books book) {
         try (Connection conn = DriverManager.getConnection(url, name, password)) {
             try {
                 String updateSql = """
@@ -90,29 +83,23 @@ public class BooksRepository {
 
                 PreparedStatement statement = conn.prepareStatement(updateSql);
 
-                statement.setString(1,book.getTitle());
-                statement.setString(2,book.getAuthor());
-                statement.setInt(3,book.getCount());
-                statement.setInt(4,book.getPrice());
-                statement.setInt(5,id);
+                statement.setString(1, book.getTitle());
+                statement.setString(2, book.getAuthor());
+                statement.setObject(3, book.getCount());
+                statement.setObject(4, book.getPrice());
+                statement.setObject(5, id);
 
                 int rowsAffacted = statement.executeUpdate();
 
 
-                try {
-                    conn.close();
-                }catch (SQLException e){
-                    System.out.println("Closing Connection Failed");
-                }
-
                 if (rowsAffacted == 1) {
-                    return("Book updated successfully");
+                    return ("Book updated successfully");
                 } else {
-                    return("Book updatation Failed");
+                    return ("Book updatation Failed");
                 }
 
             } catch (SQLException e) {
-                return("Updatation of Existing Book failed.");
+                return ("Updatation of Existing Book failed.");
             }
         } catch (Exception e) {
             return ("Establishing connection failed.");
@@ -129,21 +116,21 @@ public class BooksRepository {
 
                 PreparedStatement statement = conn.prepareStatement(getSql);
 
-                statement.setInt(1,id);
+                statement.setInt(1, id);
                 ResultSet resultSet = statement.executeQuery();
                 resultSet.next();
-
+                if (!resultSet.next()) {
+                    return null;
+                }
                 Integer price = resultSet.getInt("price");
                 String title = resultSet.getString("title");
                 String author = resultSet.getString("author");
                 Integer count = resultSet.getInt("count");
-                data = price+title+author+count;
+                data = "Price: " + price +
+                        ", Title: " + title +
+                        ", Author: " + author +
+                        ", Count: " + count;
 
-                try {
-                    conn.close();
-                }catch (SQLException e){
-                    return (data);
-                }
                 return (data);
 
             } catch (SQLException e) {

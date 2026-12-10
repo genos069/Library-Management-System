@@ -11,9 +11,9 @@ public class BookServices {
         this.booksRepository = booksRepository;
     };
 
-    public void addBooks(Books book) {
-        booksRepository.addBooks(book);
-
+    public String addBooks(Books book) {
+        String res = booksRepository.addBooks(book);
+        return res;
     }
 
     public String deleteBook(Integer id) {
