@@ -23,10 +23,6 @@ public class ServerConfig {
         );
 
         server.createContext("/",booksController);
-        server.createContext("/create",booksController);
-        server.createContext("/book/{id}",booksController);
-        server.createContext("/update/{id}",booksController);
-        server.createContext("/delete/{id}",booksController);
 
 
         server.start();

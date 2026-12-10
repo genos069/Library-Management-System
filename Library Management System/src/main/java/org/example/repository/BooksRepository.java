@@ -11,34 +11,35 @@ public class BooksRepository {
     String password = "root123";
 
 
-    public void addBooks(Books book) {
+    public String addBooks(Books book) {
         try (Connection conn = DriverManager.getConnection(url, name, password)) {
             try {
                 Statement statement = conn.createStatement();
 
                 String addSql = """
-                        insert into Books (title,author,count,price)
-                        + values('%s','%s','%d','%d')
+                        insert into Books (title,author,count,price) values('%s','%s','%d','%d')
                         """.formatted(book.getTitle(), book.getAuthor(), book.getCount(), book.getPrice());
 
                 int result = statement.executeUpdate(addSql);
 
-                if (result == 1) {
-                    System.out.println("Book added successfully");
-                } else {
-                    System.out.println("Book addition Failed");
-                }
+
                 try {
                     conn.close();
                 }catch (SQLException e){
                     System.out.println("Closing Connection Failed");
                 }
 
+                if (result == 1) {
+                    return("Book added successfully");
+                } else {
+                    return("Book addition Failed");
+                }
+
             } catch (SQLException e) {
-                System.out.println("Adding New Book failed.");
+                return("Adding New Book failed.");
             }
         } catch (Exception e) {
-            System.out.println("Establishing connection failed.");
+            return("Establishing connection failed.");
         }
     }  // done
 
@@ -55,24 +56,24 @@ public class BooksRepository {
 
                 int rowsAffacted = statement.executeUpdate();
 
-                if (rowsAffacted == 1) {
-                    System.out.println("Book deleted successfully");
-                } else {
-                    System.out.println("Book deletion Failed");
-                }
+
                 try {
                     conn.close();
                 }catch (SQLException e){
                     System.out.println("Closing Connection Failed");
                 }
+                if (rowsAffacted == 1) {
+                    return("Book deleted successfully");
+                } else {
+                    return("Book deletion Failed");
+                }
 
             } catch (SQLException e) {
-                System.out.println("Deletion Book failed.");
+                return("Deletion Book failed.");
             }
         } catch (Exception e) {
-            System.out.println("Establishing connection failed.");
+            return("Establishing connection failed.");
         }
-        return "Record deleted";
     } // done
 
     public String updateBook(Integer id , Books book) {
@@ -97,24 +98,25 @@ public class BooksRepository {
 
                 int rowsAffacted = statement.executeUpdate();
 
-                if (rowsAffacted == 1) {
-                    System.out.println("Book updated successfully");
-                } else {
-                    System.out.println("Book updatation Failed");
-                }
+
                 try {
                     conn.close();
                 }catch (SQLException e){
                     System.out.println("Closing Connection Failed");
                 }
 
+                if (rowsAffacted == 1) {
+                    return("Book updated successfully");
+                } else {
+                    return("Book updatation Failed");
+                }
+
             } catch (SQLException e) {
-                System.out.println("Updatation of Existing Book failed.");
+                return("Updatation of Existing Book failed.");
             }
         } catch (Exception e) {
-            System.out.println("Establishing connection failed.");
+            return ("Establishing connection failed.");
         }
-        return "Record updated";
     } // done
 
     public String getBook(Integer id) {
@@ -128,29 +130,27 @@ public class BooksRepository {
                 PreparedStatement statement = conn.prepareStatement(getSql);
 
                 statement.setInt(1,id);
-
                 ResultSet resultSet = statement.executeQuery();
+                resultSet.next();
 
                 Integer price = resultSet.getInt("price");
                 String title = resultSet.getString("title");
                 String author = resultSet.getString("author");
                 Integer count = resultSet.getInt("count");
                 data = price+title+author+count;
-                System.out.println(data);
-
 
                 try {
                     conn.close();
                 }catch (SQLException e){
-                    System.out.println("Closing Connection Failed");
+                    return (data);
                 }
+                return (data);
 
             } catch (SQLException e) {
-                System.out.println("Didn't get book data.");
+                return ("Didn't get book data.");
             }
         } catch (Exception e) {
-            System.out.println("Establishing connection failed.");
+            return ("Establishing connection failed.");
         }
-        return "Record obtained"+ data;
     } //done
 }

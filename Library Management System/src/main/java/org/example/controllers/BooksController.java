@@ -1,11 +1,15 @@
 package org.example.controllers;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
+import org.example.entity.Books;
 import org.example.services.BookServices;
 
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
 
 
 public class BooksController implements HttpHandler {
@@ -28,14 +32,14 @@ public class BooksController implements HttpHandler {
         String method = handler.getRequestMethod();
 
         if (path.equals("/") && method.equals("GET")) {
-
+            sendResponse(handler,200,"welcome to the homepage.");
         } else if (path.equals("/create") && method.equals("POST")) {
             createBook(handler);
-        } else if (path.equals("/book/{id}") && method.equals("GET")) {
+        } else if (path.startsWith("/book/") && method.equals("GET")) {
             getBook(handler,path);
-        } else if (path.equals("/update/{id}") && method.equals("PUT")) {
+        } else if (path.startsWith("/update/") && method.equals("PUT")) {
             updateBook(handler,path);
-        } else if (path.equals("/delete/{id}") && method.equals("DELETE")) {
+        } else if (path.startsWith("/delete/") && method.equals("DELETE")) {
             deleteBook(handler,path);
         } else {
             sendResponse(handler, 404, "Path not Found.");
@@ -43,28 +47,56 @@ public class BooksController implements HttpHandler {
     }
 
     private void sendResponse(HttpExchange handler, int statusCode, String response) throws IOException {
-        handler.sendResponseHeaders(statusCode, response.length());
-        OutputStream outputStream = handler.getResponseBody();
-        outputStream.write(response.getBytes());
-        outputStream.close();
+        byte[] responseBytes = response.getBytes(StandardCharsets.UTF_8);
+        handler.sendResponseHeaders(statusCode, responseBytes.length);
+        handler.getResponseHeaders().set(
+                "Content-Type","text/plain; charset=UFT-8"
+        );
+        try(OutputStream outputStream = handler.getResponseBody();){
+            outputStream.write(responseBytes);
+        }
     }
-    private void createBook(HttpExchange handler){
+    private void createBook(HttpExchange handler) throws IOException{
+        try {
+            ObjectMapper mapper = new ObjectMapper();
+            InputStream requestBody = handler.getRequestBody();
+            Books book = mapper.readValue(requestBody,Books.class);
+            bookServices.addBooks(book);
+
+        } catch (Exception e) {
+            sendResponse(handler,500,"Book creation Failed.");
+        }
 
     }
-    private void getBook(HttpExchange handler,String path){
+    private void getBook(HttpExchange handler,String path) throws IOException{
         try {
-            int id = Integer.parseInt(path.substring("/books/".length()))
+            int id = Integer.parseInt(path.substring("/book/".length()));
             String res = bookServices.getBook(id);
             sendResponse(handler,200,res);
         }catch (Exception e){
-            sendResponse(handler,500,"Book Fetching Failed");
+            sendResponse(handler,500,"Book Fetching Failed"+e.getMessage());
         }
     }
-    private void updateBook(HttpExchange handler,String path){
-
+    private void updateBook(HttpExchange handler,String path) throws IOException{
+        try {
+            int id = Integer.parseInt(path.substring("/book/".length()));
+            ObjectMapper mapper = new ObjectMapper();
+            InputStream requestBody = handler.getRequestBody();
+            Books book = mapper.readValue(requestBody,Books.class);
+            String res = bookServices.updateBook(id,book);
+            sendResponse(handler,200,res);
+        }catch (Exception e){
+            sendResponse(handler,500,"Book Fetching Failed"+e.getMessage());
+        }
     }
-    private void deleteBook(HttpExchange handler,String path){
-
+    private void deleteBook(HttpExchange handler,String path) throws IOException{
+        try {
+            int id = Integer.parseInt(path.substring("/book/".length()));
+            String res = bookServices.deleteBook(id);
+            sendResponse(handler,200,res);
+        }catch (Exception e){
+            sendResponse(handler,500,"Book Fetching Failed"+e.getMessage());
+        }
     }
 
 }
